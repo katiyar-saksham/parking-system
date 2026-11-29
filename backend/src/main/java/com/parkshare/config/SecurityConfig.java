@@ -53,6 +53,10 @@ public class SecurityConfig {
                     "/swagger-ui.html",
                     "/v3/api-docs/**"
                 ).permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/listings/mine").hasRole("OWNER")
+                .requestMatchers(HttpMethod.POST, "/api/listings/**").hasRole("OWNER")
+                .requestMatchers(HttpMethod.PUT, "/api/listings/**").hasRole("OWNER")
+                .requestMatchers(HttpMethod.DELETE, "/api/listings/**").hasRole("OWNER")
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
