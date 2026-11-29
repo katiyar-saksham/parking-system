@@ -46,7 +46,7 @@ public class SecurityConfig {
                     writeJsonError(response, HttpServletResponse.SC_FORBIDDEN, "Forbidden", "Access denied"))
             )
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.GET, "/api/health").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/health", "/api/search").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
                 .requestMatchers(
                     "/swagger-ui/**",
