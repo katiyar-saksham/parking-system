@@ -44,6 +44,11 @@ HTTP Request (JWT)
    cd backend && ./mvnw spring-boot:run
    ```
 
+3. Start the React frontend (runs at http://localhost:5173):
+   ```bash
+   cd frontend && npm install && npm run dev
+   ```
+
 3. Open Swagger UI:
    - http://localhost:8080/swagger-ui.html
 
