@@ -38,4 +38,32 @@ public class BookingController {
             Authentication authentication) {
         return ResponseEntity.ok(bookingService.getById(id, authentication.getName()));
     }
+
+    @PatchMapping("/{id}/confirm")
+    public ResponseEntity<BookingResponse> confirm(
+            @PathVariable Long id,
+            Authentication authentication) {
+        return ResponseEntity.ok(bookingService.confirm(id, authentication.getName()));
+    }
+
+    @PatchMapping("/{id}/cancel")
+    public ResponseEntity<BookingResponse> cancel(
+            @PathVariable Long id,
+            Authentication authentication) {
+        return ResponseEntity.ok(bookingService.cancel(id, authentication.getName()));
+    }
+
+    @PatchMapping("/{id}/complete")
+    public ResponseEntity<BookingResponse> complete(
+            @PathVariable Long id,
+            Authentication authentication) {
+        return ResponseEntity.ok(bookingService.complete(id, authentication.getName()));
+    }
+
+    @PatchMapping("/{id}/pay")
+    public ResponseEntity<BookingResponse> pay(
+            @PathVariable Long id,
+            Authentication authentication) {
+        return ResponseEntity.ok(bookingService.pay(id, authentication.getName()));
+    }
 }

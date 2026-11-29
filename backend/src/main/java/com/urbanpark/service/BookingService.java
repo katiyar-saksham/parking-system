@@ -117,6 +117,108 @@ public class BookingService {
         return toResponse(booking);
     }
 
+    @Transactional
+    public BookingResponse confirm(Long id, String userEmail) {
+        // Lock the booking row first so two simultaneous transitions on the same booking run one after the other.
+        Booking booking = bookingRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new NotFoundException("Booking not found"));
+
+        User currentUser = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+
+        if (!booking.getListing().getOwner().getId().equals(currentUser.getId())) {
+            throw new ForbiddenException("Only the listing owner can confirm this booking");
+        }
+        if (booking.getStatus() != BookingStatus.PENDING) {
+            throw new ConflictException("Only PENDING bookings can be confirmed");
+        }
+        if (!LocalDateTime.now(IST).isBefore(booking.getStartTime())) {
+            throw new ConflictException("Cannot confirm a booking after its start time");
+        }
+
+        booking.setStatus(BookingStatus.CONFIRMED);
+        Booking saved = bookingRepository.save(booking);
+        return toResponse(saved);
+    }
+
+    @Transactional
+    public BookingResponse cancel(Long id, String userEmail) {
+        // Lock the booking row first so two simultaneous transitions on the same booking run one after the other.
+        Booking booking = bookingRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new NotFoundException("Booking not found"));
+
+        User currentUser = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+
+        boolean isDriver = booking.getDriver().getId().equals(currentUser.getId());
+        boolean isOwner = booking.getListing().getOwner().getId().equals(currentUser.getId());
+        if (!isDriver && !isOwner) {
+            throw new ForbiddenException("Only the driver or listing owner can cancel this booking");
+        }
+        if (booking.getStatus() != BookingStatus.PENDING && booking.getStatus() != BookingStatus.CONFIRMED) {
+            throw new ConflictException("Only PENDING or CONFIRMED bookings can be cancelled");
+        }
+        if (!LocalDateTime.now(IST).isBefore(booking.getStartTime())) {
+            throw new ConflictException("Cannot cancel a booking after its start time");
+        }
+
+        booking.setStatus(BookingStatus.CANCELLED);
+        if (booking.getPaymentStatus() == PaymentStatus.PAID) {
+            booking.setPaymentStatus(PaymentStatus.UNPAID);
+        }
+
+        Booking saved = bookingRepository.save(booking);
+        return toResponse(saved);
+    }
+
+    @Transactional
+    public BookingResponse complete(Long id, String userEmail) {
+        // Lock the booking row first so two simultaneous transitions on the same booking run one after the other.
+        Booking booking = bookingRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new NotFoundException("Booking not found"));
+
+        User currentUser = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+
+        if (!booking.getListing().getOwner().getId().equals(currentUser.getId())) {
+            throw new ForbiddenException("Only the listing owner can complete this booking");
+        }
+        if (booking.getStatus() != BookingStatus.CONFIRMED) {
+            throw new ConflictException("Only CONFIRMED bookings can be completed");
+        }
+        if (LocalDateTime.now(IST).isBefore(booking.getStartTime())) {
+            throw new ConflictException("Cannot complete a booking before its start time");
+        }
+
+        booking.setStatus(BookingStatus.COMPLETED);
+        Booking saved = bookingRepository.save(booking);
+        return toResponse(saved);
+    }
+
+    @Transactional
+    public BookingResponse pay(Long id, String userEmail) {
+        // Lock the booking row first so two simultaneous transitions on the same booking run one after the other.
+        Booking booking = bookingRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new NotFoundException("Booking not found"));
+
+        User currentUser = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+
+        if (!booking.getDriver().getId().equals(currentUser.getId())) {
+            throw new ForbiddenException("Only the booking's driver can pay for this booking");
+        }
+        if (booking.getStatus() != BookingStatus.CONFIRMED) {
+            throw new ConflictException("Only CONFIRMED bookings can be paid");
+        }
+        if (booking.getPaymentStatus() != PaymentStatus.UNPAID) {
+            throw new ConflictException("Booking is already paid");
+        }
+
+        booking.setPaymentStatus(PaymentStatus.PAID);
+        Booking saved = bookingRepository.save(booking);
+        return toResponse(saved);
+    }
+
     private void validateWindow(LocalDate date, LocalTime startTime, LocalTime endTime) {
         if (!endTime.isAfter(startTime)) {
             throw new BadRequestException("endTime must be after startTime");
@@ -133,7 +235,7 @@ public class BookingService {
         }
     }
 
-    private BookingResponse toResponse(Booking booking) {
+    public BookingResponse toResponse(Booking booking) {
         return new BookingResponse(
                 booking.getId(),
                 booking.getListing().getId(),

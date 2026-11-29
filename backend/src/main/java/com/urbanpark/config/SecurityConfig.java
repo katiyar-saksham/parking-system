@@ -59,6 +59,10 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.DELETE, "/api/listings/**").hasRole("OWNER")
                 .requestMatchers(HttpMethod.POST, "/api/bookings").hasRole("DRIVER")
                 .requestMatchers(HttpMethod.GET, "/api/bookings/mine").hasRole("DRIVER")
+                .requestMatchers(HttpMethod.PATCH, "/api/bookings/*/confirm", "/api/bookings/*/complete").hasRole("OWNER")
+                .requestMatchers(HttpMethod.PATCH, "/api/bookings/*/pay").hasRole("DRIVER")
+                .requestMatchers(HttpMethod.PATCH, "/api/bookings/*/cancel").authenticated()
+                .requestMatchers("/api/owner/**").hasRole("OWNER")
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
