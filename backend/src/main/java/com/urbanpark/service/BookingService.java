@@ -1,0 +1,152 @@
+package com.urbanpark.service;
+
+import com.urbanpark.dto.BookingRequest;
+import com.urbanpark.dto.BookingResponse;
+import com.urbanpark.entity.Booking;
+import com.urbanpark.entity.Listing;
+import com.urbanpark.entity.User;
+import com.urbanpark.entity.enums.BookingStatus;
+import com.urbanpark.entity.enums.PaymentStatus;
+import com.urbanpark.exception.BadRequestException;
+import com.urbanpark.exception.ConflictException;
+import com.urbanpark.exception.ForbiddenException;
+import com.urbanpark.exception.NotFoundException;
+import com.urbanpark.repository.AvailabilityRuleRepository;
+import com.urbanpark.repository.BookingRepository;
+import com.urbanpark.repository.ListingRepository;
+import com.urbanpark.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class BookingService {
+
+    private static final ZoneId IST = ZoneId.of("Asia/Kolkata");
+    private static final List<BookingStatus> ACTIVE_BOOKING_STATUSES =
+            List.of(BookingStatus.PENDING, BookingStatus.CONFIRMED);
+
+    private final BookingRepository bookingRepository;
+    private final ListingRepository listingRepository;
+    private final AvailabilityRuleRepository availabilityRuleRepository;
+    private final UserRepository userRepository;
+
+    @Transactional
+    public BookingResponse createBooking(String driverEmail, BookingRequest request) {
+        validateWindow(request.date(), request.startTime(), request.endTime());
+
+        // Lock the listing row FIRST. InnoDB REPEATABLE READ starts its snapshot at the first plain SELECT; locking before any plain read guarantees the overlap check below sees every committed booking.
+        Listing listing = listingRepository.findByIdForUpdate(request.listingId())
+                .filter(l -> Boolean.TRUE.equals(l.getActive()))
+                .orElseThrow(() -> new NotFoundException("Listing not found"));
+
+        User driver = userRepository.findByEmail(driverEmail)
+                .orElseThrow(() -> new NotFoundException("Driver not found"));
+
+        boolean available = availabilityRuleRepository
+                .existsByListingIdAndDayOfWeekAndStartTimeLessThanEqualAndEndTimeGreaterThanEqual(
+                        listing.getId(),
+                        request.date().getDayOfWeek(),
+                        request.startTime(),
+                        request.endTime()
+                );
+        if (!available) {
+            throw new ConflictException("Listing is not available in the selected time window");
+        }
+
+        LocalDateTime windowStart = LocalDateTime.of(request.date(), request.startTime());
+        LocalDateTime windowEnd = LocalDateTime.of(request.date(), request.endTime());
+
+        List<Booking> overlapping = bookingRepository.findOverlappingForUpdate(
+                listing.getId(), ACTIVE_BOOKING_STATUSES, windowStart, windowEnd);
+        if (!overlapping.isEmpty()) {
+            throw new ConflictException("This time slot is already booked");
+        }
+
+        long durationMinutes = Duration.between(request.startTime(), request.endTime()).toMinutes();
+        BigDecimal totalAmount = listing.getPricePerHour()
+                .multiply(BigDecimal.valueOf(durationMinutes))
+                .divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP);
+
+        Booking booking = new Booking();
+        booking.setListing(listing);
+        booking.setDriver(driver);
+        booking.setStartTime(windowStart);
+        booking.setEndTime(windowEnd);
+        booking.setTotalAmount(totalAmount);
+        booking.setStatus(BookingStatus.PENDING);
+        booking.setPaymentStatus(PaymentStatus.UNPAID);
+
+        Booking saved = bookingRepository.save(booking);
+        return toResponse(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public List<BookingResponse> getMine(String driverEmail) {
+        User driver = userRepository.findByEmail(driverEmail)
+                .orElseThrow(() -> new NotFoundException("Driver not found"));
+        return bookingRepository.findByDriverWithDetails(driver.getId()).stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public BookingResponse getById(Long id, String userEmail) {
+        Booking booking = bookingRepository.findByIdWithDetails(id)
+                .orElseThrow(() -> new NotFoundException("Booking not found"));
+
+        User currentUser = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+
+        boolean isDriver = booking.getDriver().getId().equals(currentUser.getId());
+        boolean isOwner = booking.getListing().getOwner().getId().equals(currentUser.getId());
+        if (!isDriver && !isOwner) {
+            throw new ForbiddenException("You do not have access to this booking");
+        }
+
+        return toResponse(booking);
+    }
+
+    private void validateWindow(LocalDate date, LocalTime startTime, LocalTime endTime) {
+        if (!endTime.isAfter(startTime)) {
+            throw new BadRequestException("endTime must be after startTime");
+        }
+        if (Duration.between(startTime, endTime).toMinutes() < 30) {
+            throw new BadRequestException("Parking duration must be at least 30 minutes");
+        }
+        LocalDate todayIst = LocalDate.now(IST);
+        if (date.isBefore(todayIst)) {
+            throw new BadRequestException("date must not be in the past");
+        }
+        if (date.isEqual(todayIst) && startTime.isBefore(LocalTime.now(IST))) {
+            throw new BadRequestException("startTime must not be in the past");
+        }
+    }
+
+    private BookingResponse toResponse(Booking booking) {
+        return new BookingResponse(
+                booking.getId(),
+                booking.getListing().getId(),
+                booking.getListing().getTitle(),
+                booking.getListing().getAddress(),
+                booking.getDriver().getId(),
+                booking.getDriver().getName(),
+                booking.getStartTime(),
+                booking.getEndTime(),
+                booking.getTotalAmount(),
+                booking.getStatus(),
+                booking.getPaymentStatus(),
+                booking.getCreatedAt()
+        );
+    }
+}
