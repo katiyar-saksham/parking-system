@@ -3,3 +3,44 @@
 body {
   @apply bg-slate-50 text-slate-900;
 }
+
+.up-marker-icon {
+  background: transparent;
+  border: none;
+}
+
+.up-marker {
+  display: inline-block;
+  background-color: #4f46e5;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1.2;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+  white-space: nowrap;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.up-marker--selected {
+  background-color: #0f172a;
+  transform: scale(1.15);
+  position: relative;
+  z-index: 1000;
+}
+
+.up-origin-icon {
+  background: transparent;
+  border: none;
+}
+
+.up-origin {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background-color: #3b82f6;
+  border: 3px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+}

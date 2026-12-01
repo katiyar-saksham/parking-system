@@ -3,6 +3,7 @@ import Navbar from './components/Navbar'
 import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext'
 import Home from './pages/Home'
+import ListingDetail from './pages/ListingDetail'
 import Login from './pages/Login'
 import MyBookings from './pages/MyBookings'
 import NotFound from './pages/NotFound'
@@ -24,6 +25,7 @@ export default function App() {
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
               <Route path="/search" element={<Search />} />
+              <Route path="/listings/:id" element={<ListingDetail />} />
               <Route
                 path="/my-bookings"
                 element={

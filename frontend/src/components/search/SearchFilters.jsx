@@ -1,0 +1,262 @@
+import { useEffect, useState } from 'react'
+import { todayString } from '../../utils/format'
+
+const AREA_PRESETS = [
+  { label: 'Greater Noida - Alpha 1', lat: 28.4744, lng: 77.504 },
+  { label: 'Greater Noida - Knowledge Park', lat: 28.457, lng: 77.496 },
+  { label: 'Noida - Sector 62', lat: 28.627, lng: 77.365 },
+  { label: 'New Delhi - Connaught Place', lat: 28.6315, lng: 77.2167 },
+  { label: 'Gurugram - Cyber Hub', lat: 28.495, lng: 77.089 },
+]
+
+const RADIUS_OPTIONS = [1, 2, 3, 5, 10, 20, 50]
+
+function toMinutes(timeStr) {
+  const [h, m] = timeStr.split(':').map(Number)
+  return h * 60 + m
+}
+
+export default function SearchFilters({ params, onApply }) {
+  const [date, setDate] = useState(params.date)
+  const [startTime, setStartTime] = useState(params.startTime)
+  const [endTime, setEndTime] = useState(params.endTime)
+  const [radiusKm, setRadiusKm] = useState(String(params.radiusKm))
+  const [vehicleType, setVehicleType] = useState(params.vehicleType)
+  const [selectedPreset, setSelectedPreset] = useState('')
+  const [validationError, setValidationError] = useState('')
+  const [locating, setLocating] = useState(false)
+
+  useEffect(() => {
+    setDate(params.date)
+    setStartTime(params.startTime)
+    setEndTime(params.endTime)
+    setRadiusKm(String(params.radiusKm))
+    setVehicleType(params.vehicleType)
+  }, [params.date, params.startTime, params.endTime, params.radiusKm, params.vehicleType])
+
+  const validateWindow = (nextDate, nextStart, nextEnd) => {
+    const today = todayString()
+    if (!nextDate || nextDate < today) {
+      return 'Date cannot be in the past.'
+    }
+    if (!nextStart || !nextEnd) {
+      return 'Please select both start and end times.'
+    }
+    const startMins = toMinutes(nextStart)
+    const endMins = toMinutes(nextEnd)
+    if (endMins <= startMins) {
+      return 'End time must be after start time.'
+    }
+    if (endMins - startMins < 30) {
+      return 'Parking duration must be at least 30 minutes.'
+    }
+    return ''
+  }
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    const err = validateWindow(date, startTime, endTime)
+    if (err) {
+      setValidationError(err)
+      return
+    }
+    setValidationError('')
+    onApply({
+      lat: params.lat,
+      lng: params.lng,
+      date,
+      startTime,
+      endTime,
+      radiusKm: Number(radiusKm),
+      vehicleType,
+    })
+  }
+
+  const handlePresetChange = (e) => {
+    const idx = e.target.value
+    setSelectedPreset(idx)
+    if (idx === '') return
+    const preset = AREA_PRESETS[Number(idx)]
+    if (!preset) return
+
+    const err = validateWindow(date, startTime, endTime)
+    if (err) {
+      setValidationError(err)
+      return
+    }
+    setValidationError('')
+    onApply({
+      lat: preset.lat,
+      lng: preset.lng,
+      date,
+      startTime,
+      endTime,
+      radiusKm: Number(radiusKm),
+      vehicleType,
+    })
+  }
+
+  const handleUseLocation = () => {
+    if (!navigator.geolocation) {
+      setValidationError('Could not get your location')
+      return
+    }
+    setLocating(true)
+    setValidationError('')
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false)
+        const err = validateWindow(date, startTime, endTime)
+        if (err) {
+          setValidationError(err)
+          return
+        }
+        onApply({
+          lat: Number(pos.coords.latitude.toFixed(4)),
+          lng: Number(pos.coords.longitude.toFixed(4)),
+          date,
+          startTime,
+          endTime,
+          radiusKm: Number(radiusKm),
+          vehicleType,
+        })
+      },
+      () => {
+        setLocating(false)
+        setValidationError('Could not get your location')
+      },
+    )
+  }
+
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <label htmlFor="area-preset" className="text-sm font-medium text-slate-700">
+            Jump to area
+          </label>
+          <select
+            id="area-preset"
+            value={selectedPreset}
+            onChange={handlePresetChange}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+          >
+            <option value="">Select an area...</option>
+            {AREA_PRESETS.map((preset, idx) => (
+              <option key={preset.label} value={String(idx)}>
+                {preset.label} ({preset.lat.toFixed(4)}, {preset.lng.toFixed(4)})
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            onClick={handleUseLocation}
+            disabled={locating}
+            className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-60"
+          >
+            {locating ? 'Locating...' : 'Use my location'}
+          </button>
+        </div>
+
+        <p className="text-xs text-slate-500">
+          Searching near {Number(params.lat).toFixed(4)}, {Number(params.lng).toFixed(4)}
+        </p>
+      </div>
+
+      <form onSubmit={handleSubmit} className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
+        <div>
+          <label htmlFor="search-date" className="block text-xs font-medium text-slate-700">
+            Date
+          </label>
+          <input
+            id="search-date"
+            type="date"
+            min={todayString()}
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+            className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="search-start" className="block text-xs font-medium text-slate-700">
+            Start time
+          </label>
+          <input
+            id="search-start"
+            type="time"
+            step={1800}
+            value={startTime}
+            onChange={(e) => setStartTime(e.target.value)}
+            className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="search-end" className="block text-xs font-medium text-slate-700">
+            End time
+          </label>
+          <input
+            id="search-end"
+            type="time"
+            step={1800}
+            value={endTime}
+            onChange={(e) => setEndTime(e.target.value)}
+            className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="search-radius" className="block text-xs font-medium text-slate-700">
+            Radius
+          </label>
+          <select
+            id="search-radius"
+            value={radiusKm}
+            onChange={(e) => setRadiusKm(e.target.value)}
+            className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+          >
+            {RADIUS_OPTIONS.map((r) => (
+              <option key={r} value={String(r)}>
+                {r} km
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label htmlFor="search-vehicle" className="block text-xs font-medium text-slate-700">
+            Vehicle type
+          </label>
+          <select
+            id="search-vehicle"
+            value={vehicleType}
+            onChange={(e) => setVehicleType(e.target.value)}
+            className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+          >
+            <option value="Any">Any</option>
+            <option value="BIKE">Bike</option>
+            <option value="CAR">Car</option>
+            <option value="SUV">SUV</option>
+          </select>
+        </div>
+
+        <div className="flex items-end">
+          <button
+            type="submit"
+            className="w-full rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+          >
+            Search
+          </button>
+        </div>
+      </form>
+
+      {validationError && (
+        <p className="mt-3 text-sm font-medium text-red-600" role="alert">
+          {validationError}
+        </p>
+      )}
+    </div>
+  )
+}
