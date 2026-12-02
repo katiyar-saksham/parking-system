@@ -84,6 +84,7 @@ public class SecurityConfig {
                     "/v3/api-docs/**"
                 ).permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/listings/mine").hasRole("OWNER")
+                .requestMatchers(HttpMethod.GET, "/api/listings/*", "/api/listings/*/availability").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/listings/**").hasRole("OWNER")
                 .requestMatchers(HttpMethod.PUT, "/api/listings/**").hasRole("OWNER")
                 .requestMatchers(HttpMethod.DELETE, "/api/listings/**").hasRole("OWNER")

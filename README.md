@@ -69,11 +69,11 @@ HTTP Request (JWT)
 | GET | `/api/search` | Public | Search nearby available listings for a time window |
 | POST | `/api/listings` | `OWNER` | Create a new parking listing |
 | GET | `/api/listings/mine` | `OWNER` | List all listings owned by the current owner |
-| GET | `/api/listings/{id}` | Authenticated | Get an active listing by ID |
+| GET | `/api/listings/{id}` | Public | Get an active listing by ID |
 | PUT | `/api/listings/{id}` | `OWNER` | Update an owned listing |
 | DELETE | `/api/listings/{id}` | `OWNER` | Soft-deactivate an owned listing |
 | POST | `/api/listings/{id}/availability` | `OWNER` | Add a weekly availability rule to a listing |
-| GET | `/api/listings/{id}/availability` | Authenticated | List availability rules for an active listing |
+| GET | `/api/listings/{id}/availability` | Public | List availability rules for an active listing |
 | DELETE | `/api/listings/{id}/availability/{ruleId}` | `OWNER` | Delete an availability rule from an owned listing |
 | POST | `/api/bookings` | `DRIVER` | Create a booking for a listing and time window |
 | GET | `/api/bookings/mine` | `DRIVER` | List the current driver's bookings (newest start first) |

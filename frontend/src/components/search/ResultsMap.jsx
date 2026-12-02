@@ -75,7 +75,7 @@ export default function ResultsMap({
   )
 
   return (
-    <div className="h-80 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs lg:h-[calc(100vh-8rem)]">
+    <div className="h-80 w-full overflow-hidden rounded-2xl border border-[#E4E4E7] bg-white lg:h-[calc(100vh-8rem)]">
       <MapContainer
         center={[origin.lat, origin.lng]}
         zoom={zoomForRadius(radiusKm)}
@@ -100,9 +100,9 @@ export default function ResultsMap({
           center={[origin.lat, origin.lng]}
           radius={radiusKm * 1000}
           pathOptions={{
-            color: '#4f46e5',
+            color: '#E04826',
             weight: 1.5,
-            fillColor: '#4f46e5',
+            fillColor: '#E04826',
             fillOpacity: 0.08,
           }}
           interactive={false}
@@ -131,12 +131,12 @@ export default function ResultsMap({
             >
               <Popup>
                 <div className="space-y-1 text-sm">
-                  <p className="font-semibold text-slate-900">{listing.title}</p>
+                  <p className="font-semibold text-[#0C0C0E]">{listing.title}</p>
                   <Link
                     to={bookingUrl}
-                    className="inline-block font-medium text-indigo-600 hover:text-indigo-700"
+                    className="inline-block font-semibold text-[#E04826] hover:text-[#C63A1B]"
                   >
-                    Book
+                    Book &rarr;
                   </Link>
                 </div>
               </Popup>

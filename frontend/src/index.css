@@ -1,9 +1,82 @@
 @import "tailwindcss";
 
-body {
-  @apply bg-slate-50 text-slate-900;
+@theme {
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --color-paper: #FAFAF8;
+  --color-obsidian: #0C0C0E;
+  --color-signal: #E04826;
+  --color-signal-hover: #C63A1B;
 }
 
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #FAFAF8;
+    color: #0C0C0E;
+  }
+
+  ::selection {
+    background-color: #E04826;
+    color: #FFFFFF;
+  }
+
+  :focus-visible {
+    outline: 2px solid #E04826;
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes upFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.up-reveal {
+  animation: upFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Custom scrollbar for editorial polish */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F2F1ED;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C4C4BE;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #8E8E86;
+}
+
+/* Leaflet custom markers */
 .up-marker-icon {
   background: transparent;
   border: none;
@@ -11,22 +84,24 @@ body {
 
 .up-marker {
   display: inline-block;
-  background-color: #4f46e5;
-  color: #ffffff;
-  font-weight: 700;
+  background-color: #0C0C0E;
+  color: #FFFFFF;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
   font-size: 12px;
   line-height: 1.2;
-  padding: 2px 8px;
+  padding: 3px 9px;
   border-radius: 9999px;
-  border: 2px solid #ffffff;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 2px 8px rgba(12, 12, 14, 0.28);
   white-space: nowrap;
-  transition: transform 0.15s ease, background-color 0.15s ease;
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.16s ease;
 }
 
 .up-marker--selected {
-  background-color: #0f172a;
-  transform: scale(1.15);
+  background-color: #E04826;
+  transform: scale(1.16);
   position: relative;
   z-index: 1000;
 }
@@ -40,7 +115,7 @@ body {
   width: 16px;
   height: 16px;
   border-radius: 9999px;
-  background-color: #3b82f6;
-  border: 3px solid #ffffff;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+  background-color: #E04826;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 1px 6px rgba(12, 12, 14, 0.4);
 }

@@ -108,17 +108,22 @@ export default function Search() {
   const countLabel = results.length === 1 ? '1 spot found' : `${results.length} spots found`
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+        <h1 className="font-display text-4xl text-[#0C0C0E] sm:text-5xl">Find a parking bay</h1>
+        <p className="text-xs text-[#71717A]">Click anywhere on the map to move your search pin</p>
+      </div>
+
       <SearchFilters params={params} onApply={applyParams} />
 
       <div className="mt-4 flex gap-2 lg:hidden">
         <button
           type="button"
           onClick={() => setMobileTab('list')}
-          className={`flex-1 rounded-lg px-4 py-2 text-sm font-semibold ${
+          className={`flex-1 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
             mobileTab === 'list'
-              ? 'bg-indigo-600 text-white'
-              : 'border border-slate-200 bg-white text-slate-700'
+              ? 'bg-[#0C0C0E] text-white'
+              : 'border border-[#D4D4D8] bg-white text-[#0C0C0E]'
           }`}
         >
           List
@@ -126,17 +131,17 @@ export default function Search() {
         <button
           type="button"
           onClick={() => setMobileTab('map')}
-          className={`flex-1 rounded-lg px-4 py-2 text-sm font-semibold ${
+          className={`flex-1 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
             mobileTab === 'map'
-              ? 'bg-indigo-600 text-white'
-              : 'border border-slate-200 bg-white text-slate-700'
+              ? 'bg-[#0C0C0E] text-white'
+              : 'border border-[#D4D4D8] bg-white text-[#0C0C0E]'
           }`}
         >
           Map
         </button>
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div
           className={`lg:col-span-5 lg:h-[calc(100vh-8rem)] lg:overflow-y-auto lg:pr-1 ${
             mobileTab === 'list' ? 'block' : 'hidden lg:block'
@@ -147,14 +152,16 @@ export default function Search() {
           {!loading && error && <ErrorMessage message={error} />}
 
           {!loading && !error && results.length === 0 && (
-            <div className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-600 shadow-xs">
+            <div className="rounded-2xl border border-[#E4E4E7] bg-white p-8 text-center text-sm text-[#52525B]">
               No parking is available for that time. Try a larger radius or a different time.
             </div>
           )}
 
           {!loading && !error && results.length > 0 && (
             <div className="space-y-4">
-              <h2 className="text-sm font-semibold text-slate-700">{countLabel}</h2>
+              <h2 className="tabular-nums text-xs font-semibold tracking-wide text-[#52525B]">
+                {countLabel}
+              </h2>
               {results.map((listing) => (
                 <ResultCard
                   key={listing.id}
@@ -176,7 +183,7 @@ export default function Search() {
         </div>
 
         <div
-          className={`lg:col-span-7 lg:sticky lg:top-4 lg:self-start ${
+          className={`lg:col-span-7 lg:sticky lg:top-20 lg:self-start ${
             mobileTab === 'map' ? 'block' : 'hidden lg:block'
           }`}
         >

@@ -129,17 +129,17 @@ export default function SearchFilters({ params, onApply }) {
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+    <div className="rounded-2xl border border-[#E4E4E7] bg-white p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E4E7] pb-4">
         <div className="flex flex-wrap items-center gap-3">
-          <label htmlFor="area-preset" className="text-sm font-medium text-slate-700">
+          <label htmlFor="area-preset" className="text-xs font-semibold text-[#0C0C0E]">
             Jump to area
           </label>
           <select
             id="area-preset"
             value={selectedPreset}
             onChange={handlePresetChange}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+            className="rounded-full border border-[#D4D4D8] bg-[#FAFAF8] px-3.5 py-1.5 text-xs font-medium text-[#0C0C0E] focus:border-[#0C0C0E] focus:outline-none"
           >
             <option value="">Select an area...</option>
             {AREA_PRESETS.map((preset, idx) => (
@@ -153,20 +153,24 @@ export default function SearchFilters({ params, onApply }) {
             type="button"
             onClick={handleUseLocation}
             disabled={locating}
-            className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#D4D4D8] bg-white px-3.5 py-1.5 text-xs font-medium text-[#0C0C0E] transition-colors hover:border-[#0C0C0E] disabled:opacity-60"
           >
-            {locating ? 'Locating...' : 'Use my location'}
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="3" stroke="currentColor" strokeWidth="1.5" />
+              <path d="M8 1.5V3.5M8 12.5V14.5M1.5 8H3.5M12.5 8H14.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+            <span>{locating ? 'Locating...' : 'Use my location'}</span>
           </button>
         </div>
 
-        <p className="text-xs text-slate-500">
+        <p className="tabular-nums text-xs text-[#71717A]">
           Searching near {Number(params.lat).toFixed(4)}, {Number(params.lng).toFixed(4)}
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
         <div>
-          <label htmlFor="search-date" className="block text-xs font-medium text-slate-700">
+          <label htmlFor="search-date" className="block text-xs font-semibold text-[#0C0C0E]">
             Date
           </label>
           <input
@@ -175,12 +179,12 @@ export default function SearchFilters({ params, onApply }) {
             min={todayString()}
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+            className="tabular-nums mt-1.5 block w-full rounded-xl border border-[#D4D4D8] bg-[#FAFAF8] px-3 py-2 text-sm text-[#0C0C0E] focus:border-[#0C0C0E] focus:bg-white focus:outline-none"
           />
         </div>
 
         <div>
-          <label htmlFor="search-start" className="block text-xs font-medium text-slate-700">
+          <label htmlFor="search-start" className="block text-xs font-semibold text-[#0C0C0E]">
             Start time
           </label>
           <input
@@ -189,12 +193,12 @@ export default function SearchFilters({ params, onApply }) {
             step={1800}
             value={startTime}
             onChange={(e) => setStartTime(e.target.value)}
-            className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+            className="tabular-nums mt-1.5 block w-full rounded-xl border border-[#D4D4D8] bg-[#FAFAF8] px-3 py-2 text-sm text-[#0C0C0E] focus:border-[#0C0C0E] focus:bg-white focus:outline-none"
           />
         </div>
 
         <div>
-          <label htmlFor="search-end" className="block text-xs font-medium text-slate-700">
+          <label htmlFor="search-end" className="block text-xs font-semibold text-[#0C0C0E]">
             End time
           </label>
           <input
@@ -203,19 +207,19 @@ export default function SearchFilters({ params, onApply }) {
             step={1800}
             value={endTime}
             onChange={(e) => setEndTime(e.target.value)}
-            className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+            className="tabular-nums mt-1.5 block w-full rounded-xl border border-[#D4D4D8] bg-[#FAFAF8] px-3 py-2 text-sm text-[#0C0C0E] focus:border-[#0C0C0E] focus:bg-white focus:outline-none"
           />
         </div>
 
         <div>
-          <label htmlFor="search-radius" className="block text-xs font-medium text-slate-700">
+          <label htmlFor="search-radius" className="block text-xs font-semibold text-[#0C0C0E]">
             Radius
           </label>
           <select
             id="search-radius"
             value={radiusKm}
             onChange={(e) => setRadiusKm(e.target.value)}
-            className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+            className="tabular-nums mt-1.5 block w-full rounded-xl border border-[#D4D4D8] bg-[#FAFAF8] px-3 py-2 text-sm text-[#0C0C0E] focus:border-[#0C0C0E] focus:bg-white focus:outline-none"
           >
             {RADIUS_OPTIONS.map((r) => (
               <option key={r} value={String(r)}>
@@ -226,14 +230,14 @@ export default function SearchFilters({ params, onApply }) {
         </div>
 
         <div>
-          <label htmlFor="search-vehicle" className="block text-xs font-medium text-slate-700">
+          <label htmlFor="search-vehicle" className="block text-xs font-semibold text-[#0C0C0E]">
             Vehicle type
           </label>
           <select
             id="search-vehicle"
             value={vehicleType}
             onChange={(e) => setVehicleType(e.target.value)}
-            className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none"
+            className="mt-1.5 block w-full rounded-xl border border-[#D4D4D8] bg-[#FAFAF8] px-3 py-2 text-sm text-[#0C0C0E] focus:border-[#0C0C0E] focus:bg-white focus:outline-none"
           >
             <option value="Any">Any</option>
             <option value="BIKE">Bike</option>
@@ -245,7 +249,7 @@ export default function SearchFilters({ params, onApply }) {
         <div className="flex items-end">
           <button
             type="submit"
-            className="w-full rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+            className="w-full rounded-full bg-[#E04826] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#C63A1B]"
           >
             Search
           </button>

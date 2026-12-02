@@ -1,9 +1,9 @@
 export default function Earnings() {
   return (
-    <div className="mx-auto max-w-4xl px-4 py-12">
-      <div className="rounded-xl border border-slate-200 bg-white p-8 shadow-xs">
-        <h1 className="text-2xl font-bold text-slate-900">Earnings</h1>
-        <p className="mt-2 text-sm text-slate-600">Coming in the next step</p>
+    <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+      <div className="rounded-2xl border border-[#E4E4E7] bg-white p-8">
+        <h1 className="font-display text-4xl text-[#0C0C0E]">Earnings</h1>
+        <p className="mt-2 text-sm text-[#52525B]">Coming in the next step</p>
       </div>
     </div>
   )

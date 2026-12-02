@@ -44,3 +44,34 @@ export function vehicleLabel(type) {
       return type || ''
   }
 }
+
+export function parseDateTime(str) {
+  if (!str) return { date: '', time: '' }
+  const [date = '', timePart = ''] = String(str).split('T')
+  return { date, time: timePart.slice(0, 5) }
+}
+
+export function formatDateLong(dateStr) {
+  if (!dateStr) return ''
+  const [year, month, day] = dateStr.split('-').map(Number)
+  const d = new Date(year, month - 1, day)
+  return new Intl.DateTimeFormat('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(d)
+}
+
+export function formatTimeShort(str) {
+  if (!str) return ''
+  return String(str).slice(0, 5)
+}
+
+export function durationHours(startTime, endTime) {
+  if (!startTime || !endTime) return 0
+  const [sh, sm] = startTime.split(':').map(Number)
+  const [eh, em] = endTime.split(':').map(Number)
+  const diffMins = (eh * 60 + em) - (sh * 60 + sm)
+  return Math.round((diffMins / 60) * 100) / 100
+}
